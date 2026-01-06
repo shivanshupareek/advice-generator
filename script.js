@@ -1,18 +1,24 @@
 "use strict";
 
 
-const advice = document.getElementById('advice-text');
+const adviceText = document.getElementById('advice-text');
 const btn = document.getElementById('gen-btn');
 
+/**
+ * Fetches advice from the Advice Slip API and updates the UI.
+ * @returns {Promise<void>}
+ */
 async function getAdvice () {
 
-    advice.textContent = "gathering wisdom...";
+    adviceText.textContent = "gathering wisdom...";
+    const date = Date.now();
 
     try {
-        const url = "https://api.adviceslip.com/advice"
+        const url = `https://api.adviceslip.com/advice?timestamp=${date}`;
         const res = await fetch(url);
+        /** @type {{slip: {id: number, advice: string}}} */
         const data = await res.json();
-        advice.textContent = data.slip.advice;
+        adviceText.textContent = data.slip.advice;
         console.log(data.slip.advice);
     }  catch (err) {
         console.error(`Error is ${err.message}`);
@@ -20,5 +26,8 @@ async function getAdvice () {
 
 }
 
-getAdvice();
-btn.addEventListener("click",  getAdvice);
+getAdvice().catch(err => console.error(err));
+
+btn.addEventListener("click", () => {
+    getAdvice().catch(err => console.error(err));
+});
